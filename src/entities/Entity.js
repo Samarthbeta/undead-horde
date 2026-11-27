@@ -63,8 +63,34 @@ export class Entity {
       this.hp = 0;
       this.isDead = true;
       this.onDeath(attacker);
+    } else {
+      // Hit flash feedback
+      this.flashHit();
     }
     return amount;
+  }
+
+  flashHit() {
+    if (!this.mesh) return;
+    this.mesh.traverse(child => {
+      if (child.isMesh && child.material && !child.name.includes('health')) {
+        if (!child.userData.origEmissive) {
+          child.userData.origEmissive = child.material.emissive ? child.material.emissive.clone() : new THREE.Color(0x000000);
+        }
+        if (child.material.emissive) {
+          child.material.emissive.setHex(0xff2222);
+        }
+      }
+    });
+
+    setTimeout(() => {
+      if (!this.mesh) return;
+      this.mesh.traverse(child => {
+        if (child.isMesh && child.material && child.userData.origEmissive && child.material.emissive) {
+          child.material.emissive.copy(child.userData.origEmissive);
+        }
+      });
+    }, 90);
   }
 
   onDeath(attacker) {

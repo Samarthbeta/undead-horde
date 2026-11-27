@@ -75,6 +75,19 @@ class Game {
     this.inventoryUI = new InventoryUI(this.player, this.hordeSys);
     this.touchControls = new TouchControls(this.input);
 
+    // Reanimation Ground Reticle
+    const reticleGeo = new THREE.RingGeometry(8.2, 8.5, 32);
+    const reticleMat = new THREE.MeshBasicMaterial({
+      color: 0x00ff88,
+      side: THREE.DoubleSide,
+      transparent: true,
+      opacity: 0.35
+    });
+    this.reanimateReticle = new THREE.Mesh(reticleGeo, reticleMat);
+    this.reanimateReticle.rotation.x = -Math.PI / 2;
+    this.reanimateReticle.position.y = 0.05;
+    this.scene.add(this.reanimateReticle);
+
     // Game Progression
     this.currentZone = 0; // 0 = Crypt, 1 = Oakhaven, 2 = Silverwood, 3 = Citadel
     this.conqueredZones = { 1: false, 2: false, 3: false };
@@ -415,6 +428,14 @@ class Game {
     this.cameraController.follow(this.player.position, delta);
     this.sun.position.set(this.player.position.x + 25, 45, this.player.position.z + 20);
     this.sun.target = this.player.mesh;
+
+    // Reticle follows player and pulses
+    if (this.reanimateReticle) {
+      this.reanimateReticle.position.x = this.player.position.x;
+      this.reanimateReticle.position.z = this.player.position.z;
+      const pulse = 0.3 + 0.15 * Math.sin(Date.now() * 0.005);
+      this.reanimateReticle.material.opacity = pulse;
+    }
 
     // 9. Update Particle System & Floating Numbers
     this.particleSys.update(delta, this.cameraController.camera);
